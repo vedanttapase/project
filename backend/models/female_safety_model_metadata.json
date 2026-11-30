@@ -1,0 +1,1065 @@
+{
+  "model_name": "SURAKSHA-FEMALE-SAFETY-1.0",
+  "version": "1.0.0",
+  "created_at": "2026-11-16T14:30:12Z",
+  "champion_model": "XGBoost",
+  "classes": [
+    "NORMAL_ACTIVITY",
+    "UNWANTED_INTERACTION",
+    "HARASSMENT_RISK",
+    "COERCIVE_BEHAVIOUR",
+    "FORCED_RESTRAINT",
+    "FORCED_DRAGGING",
+    "BLOCKED_ESCAPE",
+    "PURSUIT",
+    "GROUP_INTIMIDATION",
+    "PHYSICAL_ASSAULT",
+    "POSSIBLE_SEXUAL_VIOLENCE",
+    "UNCERTAIN_ACTIVITY"
+  ],
+  "feature_count": 75,
+  "feature_names": [
+    "min_distance_norm_mean",
+    "min_distance_norm_std",
+    "min_distance_norm_min",
+    "min_distance_norm_max",
+    "min_distance_norm_slope",
+    "approach_velocity_norm_mean",
+    "approach_velocity_norm_std",
+    "approach_velocity_norm_min",
+    "approach_velocity_norm_max",
+    "approach_velocity_norm_slope",
+    "directional_alignment_mean",
+    "directional_alignment_std",
+    "directional_alignment_min",
+    "directional_alignment_max",
+    "directional_alignment_slope",
+    "relative_speed_ratio_mean",
+    "relative_speed_ratio_std",
+    "relative_speed_ratio_min",
+    "relative_speed_ratio_max",
+    "relative_speed_ratio_slope",
+    "person_count_mean",
+    "person_count_std",
+    "person_count_min",
+    "person_count_max",
+    "person_count_slope",
+    "surrounding_coverage_mean",
+    "surrounding_coverage_std",
+    "surrounding_coverage_min",
+    "surrounding_coverage_max",
+    "surrounding_coverage_slope",
+    "path_obstruction_score_mean",
+    "path_obstruction_score_std",
+    "path_obstruction_score_min",
+    "path_obstruction_score_max",
+    "path_obstruction_score_slope",
+    "arm_reach_score_mean",
+    "arm_reach_score_std",
+    "arm_reach_score_min",
+    "arm_reach_score_max",
+    "arm_reach_score_slope",
+    "wrist_proximity_score_mean",
+    "wrist_proximity_score_std",
+    "wrist_proximity_score_min",
+    "wrist_proximity_score_max",
+    "wrist_proximity_score_slope",
+    "target_tilt_angle_norm_mean",
+    "target_tilt_angle_norm_std",
+    "target_tilt_angle_norm_min",
+    "target_tilt_angle_norm_max",
+    "target_tilt_angle_norm_slope",
+    "tilt_velocity_norm_mean",
+    "tilt_velocity_norm_std",
+    "tilt_velocity_norm_min",
+    "tilt_velocity_norm_max",
+    "tilt_velocity_norm_slope",
+    "dragging_displacement_norm_mean",
+    "dragging_displacement_norm_std",
+    "dragging_displacement_norm_min",
+    "dragging_displacement_norm_max",
+    "dragging_displacement_norm_slope",
+    "defensive_posture_score_mean",
+    "defensive_posture_score_std",
+    "defensive_posture_score_min",
+    "defensive_posture_score_max",
+    "defensive_posture_score_slope",
+    "persistence_frames_norm_mean",
+    "persistence_frames_norm_std",
+    "persistence_frames_norm_min",
+    "persistence_frames_norm_max",
+    "persistence_frames_norm_slope",
+    "temporal_consistency_mean",
+    "temporal_consistency_std",
+    "temporal_consistency_min",
+    "temporal_consistency_max",
+    "temporal_consistency_slope"
+  ],
+  "top_features": [
+    {
+      "feature": "min_distance_norm_slope",
+      "importance": 0.1727
+    },
+    {
+      "feature": "defensive_posture_score_slope",
+      "importance": 0.0521
+    },
+    {
+      "feature": "surrounding_coverage_max",
+      "importance": 0.0512
+    },
+    {
+      "feature": "surrounding_coverage_slope",
+      "importance": 0.0381
+    },
+    {
+      "feature": "target_tilt_angle_norm_std",
+      "importance": 0.038
+    },
+    {
+      "feature": "path_obstruction_score_slope",
+      "importance": 0.038
+    },
+    {
+      "feature": "temporal_consistency_min",
+      "importance": 0.0371
+    },
+    {
+      "feature": "surrounding_coverage_mean",
+      "importance": 0.037
+    },
+    {
+      "feature": "target_tilt_angle_norm_slope",
+      "importance": 0.0347
+    },
+    {
+      "feature": "target_tilt_angle_norm_min",
+      "importance": 0.0327
+    },
+    {
+      "feature": "directional_alignment_mean",
+      "importance": 0.029
+    },
+    {
+      "feature": "dragging_displacement_norm_mean",
+      "importance": 0.0289
+    },
+    {
+      "feature": "tilt_velocity_norm_max",
+      "importance": 0.0279
+    },
+    {
+      "feature": "arm_reach_score_std",
+      "importance": 0.0234
+    },
+    {
+      "feature": "dragging_displacement_norm_min",
+      "importance": 0.0233
+    },
+    {
+      "feature": "min_distance_norm_min",
+      "importance": 0.0214
+    },
+    {
+      "feature": "approach_velocity_norm_mean",
+      "importance": 0.0187
+    },
+    {
+      "feature": "arm_reach_score_min",
+      "importance": 0.0186
+    },
+    {
+      "feature": "path_obstruction_score_mean",
+      "importance": 0.0174
+    },
+    {
+      "feature": "target_tilt_angle_norm_mean",
+      "importance": 0.017
+    }
+  ],
+  "dataset_statistics": {
+    "total_episodes": 4200,
+    "train_episodes": 3358,
+    "test_episodes": 842,
+    "classes_count": 12,
+    "episodes_per_class": 350,
+    "train_ratio": 0.8,
+    "separation_guarantee": "STRICT_VIDEO_LEVEL_ZERO_LEAKAGE",
+    "unique_sequences": 3850
+  },
+  "models_benchmark": {
+    "xgboost": {
+      "model_name": "XGBoost",
+      "training_time_s": 3.16,
+      "accuracy": 1.0,
+      "macro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+      },
+      "weighted": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+      },
+      "per_class": {
+        "NORMAL_ACTIVITY": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 61
+        },
+        "UNWANTED_INTERACTION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 63
+        },
+        "HARASSMENT_RISK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "COERCIVE_BEHAVIOUR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 73
+        },
+        "FORCED_RESTRAINT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "FORCED_DRAGGING": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "BLOCKED_ESCAPE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 61
+        },
+        "PURSUIT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 75
+        },
+        "GROUP_INTIMIDATION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 73
+        },
+        "PHYSICAL_ASSAULT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 66
+        },
+        "POSSIBLE_SEXUAL_VIOLENCE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 75
+        },
+        "UNCERTAIN_ACTIVITY": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 79
+        }
+      },
+      "confusion_matrix": [
+        [
+          61,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          63,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          73,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          61,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          75,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          73,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          66,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          75,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          79
+        ]
+      ],
+      "latency_ms": {
+        "mean_ms": 1.0223,
+        "median_ms": 0.8759,
+        "p95_ms": 1.8642,
+        "p99_ms": 2.6406
+      }
+    },
+    "lightgbm": {
+      "model_name": "LightGBM",
+      "training_time_s": 1.66,
+      "accuracy": 1.0,
+      "macro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+      },
+      "weighted": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+      },
+      "per_class": {
+        "NORMAL_ACTIVITY": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 61
+        },
+        "UNWANTED_INTERACTION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 63
+        },
+        "HARASSMENT_RISK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "COERCIVE_BEHAVIOUR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 73
+        },
+        "FORCED_RESTRAINT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "FORCED_DRAGGING": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "BLOCKED_ESCAPE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 61
+        },
+        "PURSUIT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 75
+        },
+        "GROUP_INTIMIDATION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 73
+        },
+        "PHYSICAL_ASSAULT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 66
+        },
+        "POSSIBLE_SEXUAL_VIOLENCE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 75
+        },
+        "UNCERTAIN_ACTIVITY": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 79
+        }
+      },
+      "confusion_matrix": [
+        [
+          61,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          63,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          73,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          61,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          75,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          73,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          66,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          75,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          79
+        ]
+      ],
+      "latency_ms": {
+        "mean_ms": 1.2591,
+        "median_ms": 1.1772,
+        "p95_ms": 1.8773,
+        "p99_ms": 2.2127
+      }
+    },
+    "gradient_boosting": {
+      "model_name": "GradientBoosting (Scikit-Learn)",
+      "training_time_s": 73.42,
+      "accuracy": 1.0,
+      "macro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+      },
+      "weighted": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+      },
+      "per_class": {
+        "NORMAL_ACTIVITY": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 61
+        },
+        "UNWANTED_INTERACTION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 63
+        },
+        "HARASSMENT_RISK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "COERCIVE_BEHAVIOUR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 73
+        },
+        "FORCED_RESTRAINT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "FORCED_DRAGGING": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 72
+        },
+        "BLOCKED_ESCAPE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 61
+        },
+        "PURSUIT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 75
+        },
+        "GROUP_INTIMIDATION": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 73
+        },
+        "PHYSICAL_ASSAULT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 66
+        },
+        "POSSIBLE_SEXUAL_VIOLENCE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 75
+        },
+        "UNCERTAIN_ACTIVITY": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0,
+          "support": 79
+        }
+      },
+      "confusion_matrix": [
+        [
+          61,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          63,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          73,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          61,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          75,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          73,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          66,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          75,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          79
+        ]
+      ],
+      "latency_ms": {
+        "mean_ms": 1.1926,
+        "median_ms": 1.1263,
+        "p95_ms": 2.0777,
+        "p99_ms": 2.4476
+      }
+    }
+  },
+  "hardware_environment": {
+    "device": "CPU (Optimized SIMD / Multi-thread)",
+    "xgboost_version": "3.4.1",
+    "lightgbm_version": "4.7.0",
+    "sklearn_version": "1.9.1"
+  }
+}

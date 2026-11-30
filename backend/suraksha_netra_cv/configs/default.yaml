@@ -1,0 +1,26 @@
+# Suraksha Netra CV Configuration
+detection:
+  model: "yolov8n"  # Options: yolov8n, yolov8s, yolov8m, yolov8l, yolov8x
+  confidence_threshold: 0.5
+  inference_resolution: 640
+
+tracking:
+  enabled: true
+  max_disappeared: 30  # Frames before track removal
+
+pose_estimation:
+  enabled: false  # Experimental
+  confidence_threshold: 0.5
+
+fall_detection:
+  enabled: true  # Experimental heuristic
+  aspect_ratio_threshold: 1.5
+  height_threshold_px: 150
+
+hardware:
+  gpu_enabled: false  # Set to true if CUDA available
+  device: "cpu"  # or "cuda"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

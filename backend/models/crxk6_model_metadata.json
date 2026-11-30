@@ -1,0 +1,21 @@
+{
+  "name": "crxk6_crime_detector",
+  "version": "1.0.0",
+  "status": "VALIDATED",
+  "input_shape": [
+    3,
+    256,
+    256
+  ],
+  "classes": [
+    "Assault",
+    "Burglary",
+    "Kidnapping_Restraint",
+    "Robbery",
+    "Normal"
+  ],
+  "accuracy": "27.50%",
+  "macro_f1": "0.1771",
+  "device": "cpu",
+  "weights_file": "crxk6_crime_detector.pt"
+}

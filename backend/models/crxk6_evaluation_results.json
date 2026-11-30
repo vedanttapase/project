@@ -1,0 +1,100 @@
+{
+  "model_architecture": "CRxK-6 Single-Shot Crime Event Detector (CNN)",
+  "source_repository": "https://github.com/dxlabskku/CRxK-6",
+  "dataset_source": "UCF-Crime & CRxK Surveillance Benchmark",
+  "classes": [
+    "Assault",
+    "Burglary",
+    "Kidnapping_Restraint",
+    "Robbery",
+    "Normal"
+  ],
+  "num_classes": 5,
+  "total_test_samples": 40,
+  "total_train_samples": 800,
+  "accuracy_pct": 27.5,
+  "macro_f1": 0.1771,
+  "avg_latency_ms": 25.63,
+  "training_time_seconds": 443.31,
+  "hardware": "AMD Ryzen 5 7600X (CPU execution)",
+  "per_class_metrics": {
+    "Assault": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0938,
+      "fnr": 1.0,
+      "support": 8
+    },
+    "Burglary": {
+      "precision": 0.5,
+      "recall": 0.375,
+      "f1": 0.4286,
+      "fpr": 0.0938,
+      "fnr": 0.625,
+      "support": 8
+    },
+    "Kidnapping_Restraint": {
+      "precision": 0.2963,
+      "recall": 1.0,
+      "f1": 0.4571,
+      "fpr": 0.5938,
+      "fnr": 0.0,
+      "support": 8
+    },
+    "Robbery": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0938,
+      "fnr": 1.0,
+      "support": 8
+    },
+    "Normal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0312,
+      "fnr": 1.0,
+      "support": 8
+    }
+  },
+  "confusion_matrix": [
+    [
+      0,
+      3,
+      4,
+      1,
+      0
+    ],
+    [
+      2,
+      3,
+      1,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      8,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      7,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      7,
+      0,
+      0
+    ]
+  ],
+  "evaluation_timestamp": "2026-11-16T14:25:09Z"
+}

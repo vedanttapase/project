@@ -1,0 +1,67 @@
+﻿.env
+.env.*
+!.env.example
+!.env.template
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+node_modules/
+.next/
+out/
+dist/
+build/
+
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+.DS_Store
+Thumbs.db
+
+datasets/
+data/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Datasets and generated data
+datasets/
+data/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Large model weights (store separately)
+backend/models/crxk6_crime_detector.pt
+
+# Private camera evidence and generated test artifacts
+backend/evidence/
+verification-results/

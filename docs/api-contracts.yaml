@@ -1,0 +1,1823 @@
+openapi: 3.1.0
+info:
+  title: SURAKSHA NETRA API
+  version: 1.0.0
+  description: |
+    # SURAKSHA NETRA — AI Surveillance Platform API Contracts
+
+    SURAKSHA NETRA is an enterprise-grade AI-powered surveillance operations center platform.
+    This OpenAPI 3.1 specification defines the canonical HTTP REST contracts and details the
+    real-time WebSocket event streams used across Frontend, Backend API Gateway, and AI Inference Engine.
+
+    ## Base URLs
+    - REST API: `http://localhost:8000/api/v1` (Configurable via `NEXT_PUBLIC_API_URL`)
+    - WebSocket: `ws://localhost:8000/ws` (Configurable via `NEXT_PUBLIC_WS_URL`)
+
+    ## Authentication
+    All protected REST API endpoints require a JWT Bearer token supplied in the `Authorization` header:
+    ```http
+    Authorization: Bearer <jwt_token>
+    ```
+    Obtain this token by authenticating against `POST /auth/login`.
+
+    ## Real-time WebSocket Protocol Overview
+    In addition to REST endpoints, SURAKSHA NETRA provides a high-throughput bi-directional WebSocket interface:
+    - **Endpoint:** `ws://localhost:8000/ws?token=<jwt_token>`
+    - **Authentication:** JWT passed as `token` query parameter or immediately in a `connect` handshake frame.
+    - **Event Types:** `detection`, `alert`, `camera_status`, `system`, `feed_frame`
+    - **Client Actions:** `subscribe`, `unsubscribe`, `ping`
+    - For full protocol specifications, message frames, channel routing, and reconnection logic,
+      refer to the dedicated guide: `docs/websocket-protocol.md`.
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Development Server
+  - url: https://api.suraksha-netra.gov.in/api/v1
+    description: Production Command & Control Server
+
+security:
+  - bearerAuth: []
+
+paths:
+
+  # =========================================================================
+  # AUTHENTICATION
+  # =========================================================================
+
+  /auth/login:
+    post:
+      summary: Authenticate user & issue JWT
+      description: Validates operator/admin credentials and returns a signed JWT bearer token and user profile.
+      operationId: login
+      tags:
+        - Authentication
+      security: [] # Public endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successfully authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  /auth/me:
+    get:
+      summary: Get current authenticated user
+      description: Returns the user profile associated with the provided JWT bearer token.
+      operationId: getCurrentUser
+      tags:
+        - Authentication
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserApiResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  # =========================================================================
+  # CAMERAS
+  # =========================================================================
+
+  /cameras:
+    get:
+      summary: List cameras (paginated)
+      description: Retrieves a paginated list of surveillance cameras with optional filtering by status, zone, and search query.
+      operationId: listCameras
+      tags:
+        - Cameras
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: status
+          in: query
+          required: false
+          description: Filter cameras by operational status
+          schema:
+            type: string
+            enum: [online, offline, error]
+        - name: zone_id
+          in: query
+          required: false
+          description: Filter cameras located within a specific zone
+          schema:
+            type: string
+        - $ref: '#/components/parameters/SearchParam'
+      responses:
+        '200':
+          description: Paginated camera records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCamerasResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+    post:
+      summary: Register a new camera
+      description: Adds a new camera source with RTSP stream configuration, resolution, and zone assignment.
+      operationId: createCamera
+      tags:
+        - Cameras
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCameraRequest'
+      responses:
+        '201':
+          description: Camera created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraApiResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  /cameras/{id}:
+    get:
+      summary: Get camera details
+      description: Retrieves detailed metadata, streaming configuration, and current health status of a specific camera.
+      operationId: getCameraById
+      tags:
+        - Cameras
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Camera details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraApiResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+    put:
+      summary: Update camera configuration
+      description: Updates camera details such as RTSP URL, name, resolution, fps, or zone mapping.
+      operationId: updateCamera
+      tags:
+        - Cameras
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCameraRequest'
+      responses:
+        '200':
+          description: Camera updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraApiResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+    delete:
+      summary: Delete camera
+      description: Unregisters a camera and halts active RTSP ingestion and AI stream pipelines.
+      operationId: deleteCamera
+      tags:
+        - Cameras
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Camera removed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  /cameras/{id}/snapshot:
+    get:
+      summary: Get current video frame snapshot
+      description: Captures or extracts the latest decoded frame from the camera stream as a JPEG image.
+      operationId: getCameraSnapshot
+      tags:
+        - Cameras
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: JPEG image binary of the live frame
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  # =========================================================================
+  # ALERTS
+  # =========================================================================
+
+  /alerts:
+    get:
+      summary: List alerts (paginated & filterable)
+      description: Retrieves security alerts generated by AI detections. Supports filtering by status, severity, detection type, camera, and time ranges.
+      operationId: listAlerts
+      tags:
+        - Alerts
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: status
+          in: query
+          required: false
+          description: Filter by alert review status
+          schema:
+            $ref: '#/components/schemas/AlertStatus'
+        - name: severity
+          in: query
+          required: false
+          description: Filter by alert severity level
+          schema:
+            $ref: '#/components/schemas/AlertSeverity'
+        - name: type
+          in: query
+          required: false
+          description: Filter by AI detection category
+          schema:
+            $ref: '#/components/schemas/DetectionType'
+        - $ref: '#/components/parameters/CameraIdParam'
+        - $ref: '#/components/parameters/FromParam'
+        - $ref: '#/components/parameters/ToParam'
+        - $ref: '#/components/parameters/SearchParam'
+      responses:
+        '200':
+          description: Paginated alerts list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAlertsResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  /alerts/{id}:
+    get:
+      summary: Get alert details
+      description: Returns full details of an alert including camera info, bounding box snapshot reference, and detection telemetry.
+      operationId: getAlertById
+      tags:
+        - Alerts
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Alert retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertApiResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  /alerts/{id}/status:
+    patch:
+      summary: Update alert status
+      description: Allows operators to acknowledge, resolve, or mark an alert as false alarm.
+      operationId: updateAlertStatus
+      tags:
+        - Alerts
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAlertStatusRequest'
+      responses:
+        '200':
+          description: Alert status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertApiResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  # =========================================================================
+  # INCIDENTS
+  # =========================================================================
+
+  /incidents:
+    get:
+      summary: List incidents (paginated & filterable)
+      description: Retrieves investigations and incidents grouping multiple alerts and cameras into a single operational case.
+      operationId: listIncidents
+      tags:
+        - Incidents
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: status
+          in: query
+          required: false
+          description: Filter incidents by lifecycle status
+          schema:
+            $ref: '#/components/schemas/IncidentStatus'
+        - name: severity
+          in: query
+          required: false
+          description: Filter incidents by severity level
+          schema:
+            $ref: '#/components/schemas/AlertSeverity'
+        - name: assigned_to
+          in: query
+          required: false
+          description: Filter by assigned operator user ID
+          schema:
+            type: string
+        - $ref: '#/components/parameters/CameraIdParam'
+        - $ref: '#/components/parameters/FromParam'
+        - $ref: '#/components/parameters/ToParam'
+        - $ref: '#/components/parameters/SearchParam'
+      responses:
+        '200':
+          description: Paginated incidents list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIncidentsResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+    post:
+      summary: Create new incident
+      description: Initiates a new incident case file linking related alerts, cameras, and investigator assignments.
+      operationId: createIncident
+      tags:
+        - Incidents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncidentRequest'
+      responses:
+        '201':
+          description: Incident created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentApiResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  /incidents/{id}:
+    get:
+      summary: Get incident details with full timeline
+      description: Retrieves the complete incident dossier, linked alerts, camera feeds, and timeline log events.
+      operationId: getIncidentById
+      tags:
+        - Incidents
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Incident dossier retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentApiResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+    patch:
+      summary: Update incident
+      description: Updates incident title, description, operational status, severity, or assigned investigator.
+      operationId: updateIncident
+      tags:
+        - Incidents
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateIncidentRequest'
+      responses:
+        '200':
+          description: Incident updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentApiResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  /incidents/{id}/events:
+    post:
+      summary: Add event or note to incident timeline
+      description: Records an operational action, manual investigator note, alert attachment, or status update into the incident timeline.
+      operationId: addIncidentEvent
+      tags:
+        - Incidents
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddIncidentEventRequest'
+      responses:
+        '201':
+          description: Timeline event appended successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentApiResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  # =========================================================================
+  # DETECTIONS
+  # =========================================================================
+
+  /detections:
+    get:
+      summary: List AI detections (paginated & filterable)
+      description: Fetches historical or recent raw AI inferences with bounding boxes, confidence scores, and snapshot URLs.
+      operationId: listDetections
+      tags:
+        - Detections
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: type
+          in: query
+          required: false
+          description: Filter by detection threat type
+          schema:
+            $ref: '#/components/schemas/DetectionType'
+        - $ref: '#/components/parameters/CameraIdParam'
+        - name: min_confidence
+          in: query
+          required: false
+          description: Filter detections with confidence greater than or equal to this threshold
+          schema:
+            type: number
+            format: float
+            minimum: 0
+            maximum: 1
+        - $ref: '#/components/parameters/FromParam'
+        - $ref: '#/components/parameters/ToParam'
+      responses:
+        '200':
+          description: Paginated AI detections list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDetectionsResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  # =========================================================================
+  # ANALYTICS
+  # =========================================================================
+
+  /analytics/summary:
+    get:
+      summary: Get surveillance analytics summary
+      description: Aggregates system-wide key metrics including active cameras, total detections today, breakdown by severity and detection type, hourly trends, and top trigger cameras.
+      operationId: getAnalyticsSummary
+      tags:
+        - Analytics
+      responses:
+        '200':
+          description: Analytics summary payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSummaryApiResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  /analytics/trends:
+    get:
+      summary: Get detection trends over time
+      description: Returns time-series detection metrics aggregated hourly or daily for plotting in charts and dashboards.
+      operationId: getAnalyticsTrends
+      tags:
+        - Analytics
+      parameters:
+        - name: interval
+          in: query
+          required: false
+          description: Aggregation bucket interval
+          schema:
+            type: string
+            enum: [hourly, daily, weekly]
+            default: hourly
+        - $ref: '#/components/parameters/FromParam'
+        - $ref: '#/components/parameters/ToParam'
+        - $ref: '#/components/parameters/CameraIdParam'
+        - name: type
+          in: query
+          required: false
+          description: Filter trend by specific detection type
+          schema:
+            $ref: '#/components/schemas/DetectionType'
+      responses:
+        '200':
+          description: Detection trends time-series data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsTrendsApiResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+  # =========================================================================
+  # SETTINGS
+  # =========================================================================
+
+  /settings:
+    get:
+      summary: Get system configuration settings
+      description: Retrieves retention rules, confidence thresholds, notification webhooks, and enabled detection types.
+      operationId: getSystemSettings
+      tags:
+        - Settings
+      responses:
+        '200':
+          description: System settings configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsApiResponse'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+    put:
+      summary: Update system settings
+      description: Modifies surveillance platform parameters, webhook endpoints, and enabled AI detection models. Requires admin privileges.
+      operationId: updateSystemSettings
+      tags:
+        - Settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSettingsRequest'
+      responses:
+        '200':
+          description: Settings successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsApiResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '500':
+          $ref: '#/components/responses/500InternalError'
+
+# =============================================================================
+# COMPONENTS & SCHEMAS
+# =============================================================================
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Provide your JWT bearer token in the format `Bearer <token>`.
+
+  parameters:
+    PathId:
+      name: id
+      in: path
+      required: true
+      description: Unique identifier of the resource
+      schema:
+        type: string
+
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Page number for pagination (1-indexed)
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+
+    PerPageParam:
+      name: per_page
+      in: query
+      required: false
+      description: Number of records to return per page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+    CameraIdParam:
+      name: camera_id
+      in: query
+      required: false
+      description: Filter by camera unique identifier
+      schema:
+        type: string
+
+    FromParam:
+      name: from
+      in: query
+      required: false
+      description: Start timestamp in ISO 8601 format
+      schema:
+        type: string
+        format: date-time
+
+    ToParam:
+      name: to
+      in: query
+      required: false
+      description: End timestamp in ISO 8601 format
+      schema:
+        type: string
+        format: date-time
+
+    SearchParam:
+      name: search
+      in: query
+      required: false
+      description: Free-text keyword search
+      schema:
+        type: string
+
+  schemas:
+
+    # -------------------------------------------------------------------------
+    # Core Entity Types
+    # -------------------------------------------------------------------------
+
+    UserRole:
+      type: string
+      enum: [admin, operator, viewer]
+      description: System role for role-based access control
+      example: operator
+
+    User:
+      type: object
+      required:
+        - id
+        - email
+        - name
+        - role
+      properties:
+        id:
+          type: string
+          description: Unique user identifier
+          example: usr_8923
+        email:
+          type: string
+          format: email
+          description: User corporate email
+          example: commander@suraksha-netra.gov.in
+        name:
+          type: string
+          description: Full user name
+          example: Arjun Dev
+        role:
+          $ref: '#/components/schemas/UserRole'
+        avatar:
+          type: string
+          format: uri
+          description: URL to user profile avatar image
+          nullable: true
+          example: https://assets.suraksha-netra.in/avatars/arjun.png
+
+    CameraStatus:
+      type: string
+      enum: [online, offline, error]
+      description: Camera connection and streaming health state
+      example: online
+
+    Camera:
+      type: object
+      required:
+        - id
+        - name
+        - location
+        - rtsp_url
+        - status
+        - resolution
+        - fps
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          description: Unique camera ID
+          example: cam_north_01
+        name:
+          type: string
+          description: Human-readable camera label
+          example: North Perimeter Main Gate
+        location:
+          type: string
+          description: Physical location description or coordinates
+          example: Sector 4 Gate A
+        rtsp_url:
+          type: string
+          description: RTSP stream URI
+          example: rtsp://10.0.12.55:554/live/stream1
+        status:
+          $ref: '#/components/schemas/CameraStatus'
+        resolution:
+          type: string
+          description: Video stream resolution (e.g. 1920x1080)
+          example: 1920x1080
+        fps:
+          type: integer
+          description: Capture frame rate
+          example: 30
+        zone_id:
+          type: string
+          description: Associated zone ID
+          nullable: true
+          example: zone_perimeter_north
+        created_at:
+          type: string
+          format: date-time
+          example: 2026-10-20T10:00:00Z
+        updated_at:
+          type: string
+          format: date-time
+          example: 2026-10-29T06:30:00Z
+
+    Zone:
+      type: object
+      required:
+        - id
+        - name
+        - camera_ids
+      properties:
+        id:
+          type: string
+          description: Unique zone identifier
+          example: zone_perimeter_north
+        name:
+          type: string
+          description: Zone title
+          example: Northern Border Fence
+        description:
+          type: string
+          description: Extended description of zone coverage
+          nullable: true
+          example: High security automated surveillance cordon
+        camera_ids:
+          type: array
+          items:
+            type: string
+          description: List of camera IDs assigned to this zone
+          example: [cam_north_01, cam_north_02, cam_north_ptz]
+
+    DetectionType:
+      type: string
+      enum:
+        - intrusion
+        - fire
+        - weapon
+        - crowd
+        - vandalism
+        - loitering
+        - abandoned_object
+      description: Categorical AI computer vision classification type
+      example: intrusion
+
+    BoundingBox:
+      type: object
+      required:
+        - x
+        - y
+        - width
+        - height
+      description: Normalized bounding box coordinates (0.0 to 1.0) on the video frame
+      properties:
+        x:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 1.0
+          description: Left horizontal coordinate
+          example: 0.324
+        y:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 1.0
+          description: Top vertical coordinate
+          example: 0.418
+        width:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 1.0
+          description: Bounding box width
+          example: 0.155
+        height:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 1.0
+          description: Bounding box height
+          example: 0.382
+
+    Detection:
+      type: object
+      required:
+        - id
+        - camera_id
+        - type
+        - confidence
+        - bounding_box
+        - timestamp
+      properties:
+        id:
+          type: string
+          description: Unique detection identifier
+          example: det_20261029_094512
+        camera_id:
+          type: string
+          description: Originating camera ID
+          example: cam_north_01
+        type:
+          $ref: '#/components/schemas/DetectionType'
+        confidence:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 1.0
+          description: Inference model confidence score
+          example: 0.942
+        bounding_box:
+          $ref: '#/components/schemas/BoundingBox'
+        timestamp:
+          type: string
+          format: date-time
+          example: 2026-10-29T07:12:30Z
+        snapshot_url:
+          type: string
+          format: uri
+          description: URL to preserved frame snapshot
+          nullable: true
+          example: https://storage.suraksha-netra.in/snapshots/det_20261029_094512.jpg
+
+    AlertSeverity:
+      type: string
+      enum: [critical, high, medium, low]
+      description: Alert threat severity grading
+      example: critical
+
+    AlertStatus:
+      type: string
+      enum: [new, acknowledged, resolved, false_alarm]
+      description: Alert review state
+      example: new
+
+    Alert:
+      type: object
+      required:
+        - id
+        - detection_id
+        - camera_id
+        - camera_name
+        - type
+        - severity
+        - status
+        - message
+        - timestamp
+      properties:
+        id:
+          type: string
+          description: Unique alert ID
+          example: alt_78201
+        detection_id:
+          type: string
+          description: Associated AI detection ID
+          example: det_20261029_094512
+        camera_id:
+          type: string
+          description: ID of camera where alert triggered
+          example: cam_north_01
+        camera_name:
+          type: string
+          description: Name of camera at time of alert
+          example: North Perimeter Main Gate
+        type:
+          $ref: '#/components/schemas/DetectionType'
+        severity:
+          $ref: '#/components/schemas/AlertSeverity'
+        status:
+          $ref: '#/components/schemas/AlertStatus'
+        message:
+          type: string
+          description: Human-readable alert description
+          example: Critical boundary fence intrusion detected
+        timestamp:
+          type: string
+          format: date-time
+          example: 2026-10-29T07:12:31Z
+        snapshot_url:
+          type: string
+          format: uri
+          description: Snapshot image URI for operator verification
+          nullable: true
+          example: https://storage.suraksha-netra.in/snapshots/det_20261029_094512.jpg
+
+    IncidentStatus:
+      type: string
+      enum: [open, investigating, resolved, closed]
+      description: Incident lifecycle tracking status
+      example: open
+
+    IncidentEventType:
+      type: string
+      enum: [detection, alert, note, status_change, assignment]
+      description: Category of event recorded in incident audit timeline
+      example: status_change
+
+    IncidentEvent:
+      type: object
+      required:
+        - id
+        - type
+        - description
+        - timestamp
+      properties:
+        id:
+          type: string
+          description: Unique timeline event identifier
+          example: iev_01
+        type:
+          $ref: '#/components/schemas/IncidentEventType'
+        description:
+          type: string
+          description: Detailed log or note content
+          example: Incident escalated to Level 1 response team
+        timestamp:
+          type: string
+          format: date-time
+          example: 2026-10-29T07:15:00Z
+        user:
+          type: string
+          description: Name or ID of user who logged the event
+          nullable: true
+          example: Inspector K. Singh
+
+    Incident:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - alert_ids
+        - camera_ids
+        - status
+        - severity
+        - created_at
+        - updated_at
+        - timeline
+      properties:
+        id:
+          type: string
+          description: Unique incident dossier ID
+          example: inc_2026_0042
+        title:
+          type: string
+          description: Incident summary title
+          example: Perimeter Breach Sector 4
+        description:
+          type: string
+          description: Detailed incident report description
+          example: Multiple intrusion detections confirmed on north perimeter wall
+        alert_ids:
+          type: array
+          items:
+            type: string
+          description: List of linked alert IDs
+          example: [alt_78201, alt_78204]
+        camera_ids:
+          type: array
+          items:
+            type: string
+          description: List of relevant camera IDs
+          example: [cam_north_01, cam_north_02]
+        status:
+          $ref: '#/components/schemas/IncidentStatus'
+        severity:
+          $ref: '#/components/schemas/AlertSeverity'
+        assigned_to:
+          type: string
+          description: User ID or name of assigned investigator
+          nullable: true
+          example: usr_8923
+        created_at:
+          type: string
+          format: date-time
+          example: 2026-10-29T07:14:00Z
+        updated_at:
+          type: string
+          format: date-time
+          example: 2026-10-29T07:30:00Z
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncidentEvent'
+
+    HourlyDetection:
+      type: object
+      required:
+        - hour
+        - count
+      properties:
+        hour:
+          type: string
+          description: Time bucket label (e.g. "07:00" or ISO time)
+          example: "07:00"
+        count:
+          type: integer
+          description: Number of detections recorded in the hour
+          example: 48
+
+    TopCameraDetection:
+      type: object
+      required:
+        - camera_id
+        - camera_name
+        - detection_count
+      properties:
+        camera_id:
+          type: string
+          example: cam_north_01
+        camera_name:
+          type: string
+          example: North Perimeter Main Gate
+        detection_count:
+          type: integer
+          example: 184
+
+    AnalyticsSummary:
+      type: object
+      required:
+        - total_cameras
+        - active_cameras
+        - total_detections_today
+        - total_alerts_today
+        - detection_by_type
+        - alerts_by_severity
+        - hourly_detections
+        - top_cameras
+      properties:
+        total_cameras:
+          type: integer
+          description: Total registered cameras
+          example: 32
+        active_cameras:
+          type: integer
+          description: Currently online cameras
+          example: 30
+        total_detections_today:
+          type: integer
+          description: Cumulative detections count for the current calendar day
+          example: 1840
+        total_alerts_today:
+          type: integer
+          description: Cumulative alerts created today
+          example: 42
+        detection_by_type:
+          type: object
+          description: Key-value map of detection type counts
+          additionalProperties:
+            type: integer
+          example:
+            intrusion: 64
+            fire: 2
+            weapon: 1
+            crowd: 112
+            vandalism: 8
+            loitering: 320
+            abandoned_object: 15
+        alerts_by_severity:
+          type: object
+          description: Key-value map of alert counts by severity level
+          additionalProperties:
+            type: integer
+          example:
+            critical: 5
+            high: 14
+            medium: 18
+            low: 5
+        hourly_detections:
+          type: array
+          items:
+            $ref: '#/components/schemas/HourlyDetection'
+        top_cameras:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopCameraDetection'
+
+    TrendDataPoint:
+      type: object
+      required:
+        - timestamp
+        - count
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: 2026-10-29T06:00:00Z
+        count:
+          type: integer
+          example: 85
+        by_type:
+          type: object
+          additionalProperties:
+            type: integer
+          example:
+            intrusion: 10
+            crowd: 25
+            loitering: 50
+
+    AnalyticsTrends:
+      type: object
+      required:
+        - interval
+        - data
+      properties:
+        interval:
+          type: string
+          enum: [hourly, daily, weekly]
+          example: hourly
+        from:
+          type: string
+          format: date-time
+          example: 2026-10-28T00:00:00Z
+        to:
+          type: string
+          format: date-time
+          example: 2026-10-29T00:00:00Z
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendDataPoint'
+
+    SystemSettings:
+      type: object
+      required:
+        - alert_retention_days
+        - detection_confidence_threshold
+        - auto_acknowledge_timeout
+        - notification_email
+        - enabled_detections
+      properties:
+        alert_retention_days:
+          type: integer
+          minimum: 1
+          maximum: 365
+          description: Duration in days before historical alerts are archived
+          example: 90
+        detection_confidence_threshold:
+          type: number
+          format: float
+          minimum: 0.1
+          maximum: 1.0
+          description: Minimum confidence for AI detection triggering alerts
+          example: 0.75
+        auto_acknowledge_timeout:
+          type: integer
+          minimum: 0
+          description: Timeout in seconds for automatic alert acknowledgement (0 disables)
+          example: 300
+        notification_email:
+          type: string
+          format: email
+          description: Email address for critical dispatch notifications
+          example: security-ops@suraksha-netra.gov.in
+        notification_webhook:
+          type: string
+          format: uri
+          nullable: true
+          description: Webhook URL for external incident management integration
+          example: https://ops.suraksha-netra.gov.in/webhooks/alerts
+        enabled_detections:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetectionType'
+          description: Detection models actively enabled for real-time inference
+          example: [intrusion, fire, weapon, crowd, vandalism, loitering, abandoned_object]
+
+    # -------------------------------------------------------------------------
+    # Request Payload Schemas
+    # -------------------------------------------------------------------------
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: commander@suraksha-netra.gov.in
+        password:
+          type: string
+          format: password
+          example: NetraSecure#2026!
+
+    CreateCameraRequest:
+      type: object
+      required:
+        - name
+        - location
+        - rtsp_url
+      properties:
+        name:
+          type: string
+          example: South Perimeter Wall Cam 3
+        location:
+          type: string
+          example: Sector 2 Perimeter South
+        rtsp_url:
+          type: string
+          example: rtsp://10.0.14.20:554/live/stream1
+        resolution:
+          type: string
+          default: "1920x1080"
+          example: "1920x1080"
+        fps:
+          type: integer
+          default: 30
+          example: 30
+        zone_id:
+          type: string
+          nullable: true
+          example: zone_perimeter_south
+
+    UpdateCameraRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: South Perimeter Cam 3 (Refurbished)
+        location:
+          type: string
+          example: Sector 2 South Gate Tower
+        rtsp_url:
+          type: string
+          example: rtsp://10.0.14.20:554/live/stream1
+        status:
+          $ref: '#/components/schemas/CameraStatus'
+        resolution:
+          type: string
+          example: "2560x1440"
+        fps:
+          type: integer
+          example: 30
+        zone_id:
+          type: string
+          nullable: true
+          example: zone_perimeter_south
+
+    UpdateAlertStatusRequest:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/AlertStatus'
+        note:
+          type: string
+          description: Operator notes explaining status transition
+          example: Guard dispatched and confirmed false alarm due to wildlife.
+
+    CreateIncidentRequest:
+      type: object
+      required:
+        - title
+        - description
+        - severity
+      properties:
+        title:
+          type: string
+          example: Coordinated Border Fence Breach Attempt
+        description:
+          type: string
+          example: Two individuals spotted cutting wire near North Sector Gate A
+        alert_ids:
+          type: array
+          items:
+            type: string
+          default: []
+          example: [alt_78201]
+        camera_ids:
+          type: array
+          items:
+            type: string
+          default: []
+          example: [cam_north_01]
+        severity:
+          $ref: '#/components/schemas/AlertSeverity'
+        assigned_to:
+          type: string
+          nullable: true
+          example: usr_8923
+
+    UpdateIncidentRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          example: "Resolved: Perimeter Breach Sector 4"
+        description:
+          type: string
+          example: Intruders apprehended by rapid intervention team.
+        status:
+          $ref: '#/components/schemas/IncidentStatus'
+        severity:
+          $ref: '#/components/schemas/AlertSeverity'
+        assigned_to:
+          type: string
+          nullable: true
+          example: usr_8923
+        alert_ids:
+          type: array
+          items:
+            type: string
+        camera_ids:
+          type: array
+          items:
+            type: string
+
+    AddIncidentEventRequest:
+      type: object
+      required:
+        - type
+        - description
+      properties:
+        type:
+          $ref: '#/components/schemas/IncidentEventType'
+        description:
+          type: string
+          example: Rapid response team dispatched to perimeter coordinates
+        user:
+          type: string
+          example: Inspector K. Singh
+
+    UpdateSettingsRequest:
+      type: object
+      properties:
+        alert_retention_days:
+          type: integer
+          minimum: 1
+          maximum: 365
+          example: 120
+        detection_confidence_threshold:
+          type: number
+          format: float
+          minimum: 0.1
+          maximum: 1.0
+          example: 0.80
+        auto_acknowledge_timeout:
+          type: integer
+          minimum: 0
+          example: 600
+        notification_email:
+          type: string
+          format: email
+          example: new-ops@suraksha-netra.gov.in
+        notification_webhook:
+          type: string
+          format: uri
+          nullable: true
+          example: https://ops.suraksha-netra.gov.in/webhooks/updated
+        enabled_detections:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetectionType'
+
+    # -------------------------------------------------------------------------
+    # Response Wrappers & Payloads (Matching TypeScript Definitions)
+    # -------------------------------------------------------------------------
+
+    GenericSuccessResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: Operation completed successfully
+
+    LoginResponse:
+      type: object
+      required:
+        - access_token
+        - token_type
+        - user
+      properties:
+        access_token:
+          type: string
+          description: JWT Bearer access token
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          description: Token validity in seconds
+          example: 86400
+        user:
+          $ref: '#/components/schemas/User'
+
+    UserApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+        message:
+          type: string
+          example: User profile fetched
+
+    CameraApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Camera'
+        message:
+          type: string
+
+    AlertApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Alert'
+        message:
+          type: string
+
+    IncidentApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Incident'
+        message:
+          type: string
+
+    AnalyticsSummaryApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/AnalyticsSummary'
+        message:
+          type: string
+
+    AnalyticsTrendsApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/AnalyticsTrends'
+        message:
+          type: string
+
+    SettingsApiResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/SystemSettings'
+        message:
+          type: string
+
+    # -------------------------------------------------------------------------
+    # Paginated Response Schemas
+    # -------------------------------------------------------------------------
+
+    PaginatedCamerasResponse:
+      type: object
+      required:
+        - data
+        - total
+        - page
+        - per_page
+        - total_pages
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Camera'
+        total:
+          type: integer
+          example: 32
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 20
+        total_pages:
+          type: integer
+          example: 2
+
+    PaginatedAlertsResponse:
+      type: object
+      required:
+        - data
+        - total
+        - page
+        - per_page
+        - total_pages
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+        total:
+          type: integer
+          example: 154
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 20
+        total_pages:
+          type: integer
+          example: 8
+
+    PaginatedIncidentsResponse:
+      type: object
+      required:
+        - data
+        - total
+        - page
+        - per_page
+        - total_pages
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Incident'
+        total:
+          type: integer
+          example: 12
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 20
+        total_pages:
+          type: integer
+          example: 1
+
+    PaginatedDetectionsResponse:
+      type: object
+      required:
+        - data
+        - total
+        - page
+        - per_page
+        - total_pages
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Detection'
+        total:
+          type: integer
+          example: 4890
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 50
+        total_pages:
+          type: integer
+          example: 98
+
+    # -------------------------------------------------------------------------
+    # Standard Error Schema
+    # -------------------------------------------------------------------------
+
+    ErrorDetail:
+      type: object
+      properties:
+        field:
+          type: string
+          example: rtsp_url
+        issue:
+          type: string
+          example: Invalid RTSP format or unreachable endpoint
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Short machine-readable error classification
+          example: Bad Request
+        message:
+          type: string
+          description: Human-readable error message explaining the cause
+          example: Provided parameters failed validation rules
+        code:
+          type: string
+          description: Application error code
+          example: ERR_INVALID_PAYLOAD
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+
+  responses:
+    400BadRequest:
+      description: Bad request - Missing or invalid parameters / body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Bad Request
+            message: RTSP URL is required and must be a valid rtsp:// URI
+            code: ERR_VALIDATION_FAILED
+            details:
+              - field: rtsp_url
+                issue: Expected prefix rtsp://
+
+    401Unauthorized:
+      description: Authentication required or JWT expired / invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Unauthorized
+            message: Missing or invalid Authorization Bearer token
+            code: ERR_UNAUTHORIZED
+
+    403Forbidden:
+      description: Access forbidden - Insufficient permissions / role
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Forbidden
+            message: Admin privilege required to modify system settings
+            code: ERR_FORBIDDEN
+
+    404NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Not Found
+            message: Requested resource ID was not found
+            code: ERR_NOT_FOUND
+
+    500InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Internal Server Error
+            message: An unexpected server error occurred while processing the request
+            code: ERR_INTERNAL_SERVER_ERROR

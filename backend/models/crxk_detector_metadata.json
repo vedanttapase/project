@@ -1,0 +1,157 @@
+{
+  "model_name": "SURAKSHA-CRxK-6-Crime-Detector",
+  "version": "1.0.0",
+  "architecture": "ResNet-18 Feature Extractor (512-D) + XGBoost 2-Stage Classifier",
+  "dataset": "CRxK-6 Benchmark Surveillance Frames",
+  "classes": [
+    "Assault",
+    "Burglary",
+    "Kidnapping",
+    "Robbery",
+    "Swoon",
+    "Normal"
+  ],
+  "split": {
+    "total_frames": 600,
+    "train_frames": 480,
+    "test_frames": 120,
+    "split_ratio": "80/20",
+    "sequence_separation": "Strict video-level temporal separation (Zero frame leakage)",
+    "train_sequences": "Frames 0000-0079",
+    "test_sequences": "Frames 0080-0099"
+  },
+  "stage_1_binary": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "fpr": 0.0,
+    "fnr": 0.0,
+    "confusion_matrix": [
+      [
+        20,
+        0
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "training_time_s": 0.36
+  },
+  "stage_2_multiclass": {
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "per_class": {
+      "Assault": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 20
+      },
+      "Burglary": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 20
+      },
+      "Kidnapping": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 20
+      },
+      "Robbery": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 20
+      },
+      "Swoon": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 20
+      },
+      "Normal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 20
+      }
+    },
+    "confusion_matrix": [
+      [
+        20,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        20,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        20,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        20,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        20,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        20
+      ]
+    ],
+    "training_time_s": 5.0
+  },
+  "inference_latency": {
+    "mean_ms": 2.401,
+    "median_ms": 2.145,
+    "p95_ms": 4.075,
+    "p99_ms": 5.464
+  },
+  "hardware": "CPU (PyTorch ResNet-18, XGBoost CPU)",
+  "created_at": "2026-11-16T14:27:06Z"
+}

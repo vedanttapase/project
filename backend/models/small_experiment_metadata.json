@@ -1,0 +1,27 @@
+{
+  "experiment": "ntu_action_feature_experiment",
+  "model_type": "xgboost.XGBClassifier",
+  "dataset": "NTU RGB+D (Cross-Setup feature slice: NTU_V_CSet.npz)",
+  "dataset_domain": "120 human action classes (kinematic skeleton motion representations)",
+  "distinction_notice": "CRITICAL DISTINCTION: This model was trained on a 150-D mean-pooled feature slice of NTU RGB+D human action recognition data (e.g. punching, kicking, walking). It is an experimental action-feature classifier, NOT a UCF-Crime anomaly detector. NTU action classes must NEVER be conflated with real-world surveillance crime categories (Abuse, Arrest, Arson, Assault, Burglary, Explosion, Fighting, RoadAccidents, Robbery, Shooting, Shoplifting, Stealing, Vandalism). Neither synthetic baselines nor NTU action experiments represent certified 100% real-world crime detection.",
+  "training_time_seconds": 0.65,
+  "train_samples": 1000,
+  "test_samples": 500,
+  "feature_dimension": 150,
+  "precision": 0.8611,
+  "recall": 0.862,
+  "f1_score": 0.8614,
+  "confusion_matrix": [
+    [
+      290,
+      31
+    ],
+    [
+      38,
+      141
+    ]
+  ],
+  "timestamp": "2026-11-15T14:18:47Z",
+  "hardware": "CPU (PyTorch CPU, XGBoost CPU)",
+  "production_certified": false
+}

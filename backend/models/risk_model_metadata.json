@@ -1,0 +1,64 @@
+{
+  "model_version": "0.3.0-experimental",
+  "model_name": "suraksha_risk_classifier",
+  "status": "experimental",
+  "model_status": "experimental",
+  "model_tier": "experimental",
+  "dataset_type": "hybrid_experimental",
+  "transparency_notice": "Model is marked as experimental. Prior synthetic benchmarks claiming 100% (70/70/70/70) have been deprecated and removed. Real-world validation on the UCF-Crime CCTV benchmark achieves 85.87% accuracy (F1=0.8646, FPR=18.48%) with 0.003ms latency. Runtime policy mandates that experimental models require multi-detector corroboration and operator sign-off before emergency escalation.",
+  "is_trained": true,
+  "model_type": "xgboost",
+  "fallback_model_type": "gradient_boosting",
+  "human_verification_mandated": true,
+  "corroboration_required_for_critical": true,
+  "classes": [
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "CRITICAL"
+  ],
+  "surveillance_feature_contract": [
+    "person_count",
+    "motion_intensity",
+    "iou_overlap",
+    "pose_asymmetry",
+    "optical_flow_mag",
+    "dwell_time",
+    "loitering_score",
+    "night_flag",
+    "zone_sensitivity"
+  ],
+  "runtime_feature_mapping": {
+    "person_count": "person_count",
+    "motion_intensity": "movement_velocity_max",
+    "iou_overlap": "tracking_interaction_count",
+    "pose_asymmetry": "pose_distortion_score",
+    "optical_flow_mag": "violence_probability",
+    "dwell_time": "event_duration_seconds",
+    "loitering_score": "abnormal_activity_score",
+    "night_flag": "night_flag",
+    "zone_sensitivity": "zone_sensitivity"
+  },
+  "ucf_crime_benchmark": {
+    "dataset": "UCF-Crime Cross-Setup (NTU_V_CSet.npz)",
+    "train_samples": 5440,
+    "held_out_test_samples": 5932,
+    "metrics": {
+      "accuracy": 0.8587,
+      "precision_anomaly": 0.8300,
+      "recall_anomaly": 0.9022,
+      "f1_binary": 0.8646,
+      "f1_macro": 0.8585,
+      "false_positive_rate": 0.1848,
+      "false_negative_rate": 0.0978,
+      "inference_latency_ms": 0.003
+    },
+    "confusion_matrix": {
+      "tn": 2418,
+      "fp": 548,
+      "fn": 290,
+      "tp": 2676
+    }
+  },
+  "updated_at": "2026-11-16T13:30:00Z"
+}
