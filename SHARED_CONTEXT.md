@@ -4,8 +4,7 @@
 `./`
 
 ## Frontend Root
-`./frontend`All frontend source files go under `frontend/src/`.
-
+`./frontend`
 ## Import Alias
 `@/*` maps to `frontend/src/*`
 
